@@ -6,6 +6,7 @@ import { ClaudeCodeStatusLine } from "../src/claude-code/status-line.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 describe("claude-code-plugin", () => {
   let testDir: string;
@@ -33,6 +34,25 @@ describe("claude-code-plugin", () => {
     expect(typeof hooks.preCompact).toBe("function");
     expect(typeof hooks.sessionStart).toBe("function");
     expect(typeof hooks.stop).toBe("function");
+  });
+
+  it("manifest registers all 6 hooks bound to real handlers", async () => {
+    const manifest = JSON.parse(
+      await readFile(new URL("../src/claude-code/manifest.json", import.meta.url), "utf8")
+    );
+    const expected = [
+      "PreToolUse",
+      "PostToolUse",
+      "UserPromptSubmit",
+      "PreCompact",
+      "SessionStart",
+      "Stop",
+    ];
+    expect(Object.keys(manifest.hooks).sort()).toEqual([...expected].sort());
+    for (const name of expected) {
+      const command = manifest.hooks[name].command;
+      expect(typeof (hooks as any)[command]).toBe("function");
+    }
   });
 
   it("session start hook injects routing instructions", async () => {

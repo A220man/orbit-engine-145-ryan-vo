@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "core-mcp-server",
+  "current_feature": "claude-code-plugin",
   "features": [
     {
       "id": "core-mcp-server",

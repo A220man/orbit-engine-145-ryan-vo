@@ -1,6 +1,14 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.8.0 — work-in-progress checkpoint
+
+Claude Code plugin: manifest now registers all 6 hooks with concrete handler bindings
+(PreToolUse, PostToolUse, UserPromptSubmit, PreCompact, SessionStart, Stop) and a test
+verifies each hook maps to a real handler method.
 
 Partial code published for continued development. Known issues: STATUS.md.
 
