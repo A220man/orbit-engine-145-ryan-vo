@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-core-mcp-server
+claude-code-plugin
 
 ## Roadmap
 

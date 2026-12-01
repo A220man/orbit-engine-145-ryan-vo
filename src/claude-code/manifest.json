@@ -8,12 +8,12 @@
       "cwd": "${workspaceFolder}"
     }
   ],
-  "hooks": [
-    "PreToolUse",
-    "PostToolUse",
-    "UserPromptSubmit",
-    "PreCompact",
-    "SessionStart",
-    "Stop"
-  ]
+  "hooks": {
+    "PreToolUse": { "command": "preToolUse" },
+    "PostToolUse": { "command": "postToolUse" },
+    "UserPromptSubmit": { "command": "userPromptSubmit" },
+    "PreCompact": { "command": "preCompact" },
+    "SessionStart": { "command": "sessionStart" },
+    "Stop": { "command": "stop" }
+  }
 }
