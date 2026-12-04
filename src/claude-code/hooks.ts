@@ -53,6 +53,7 @@ export class ClaudeCodeHooks {
 
     await this.sessionDB.recordEvent(sessionId, "session_start", {
       adapter,
+      startedAt: Date.now(),
       message: "Routing instructions injected",
     });
   }

@@ -60,6 +60,7 @@ describe("claude-code-plugin", () => {
     const events = db.getEvents("test-session-1");
     expect(events.length).toBeGreaterThan(0);
     expect(events[0].type).toBe("session_start");
+    expect(JSON.parse(events[0].payload_json).startedAt).toBeDefined();
   });
 
   it("ctx-stats slash command works", async () => {
