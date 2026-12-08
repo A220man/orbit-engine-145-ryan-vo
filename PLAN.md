@@ -27,7 +27,7 @@ Tests: `tests/server.test.ts`, `tests/sandbox.test.ts`
 
 ### claude-code-plugin — Claude Code Plugin with Hooks
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Plugin manifest registers all 6 hooks (PreToolUse, PostToolUse, UserPromptSubmit, PreCompact, SessionStart, Stop)
