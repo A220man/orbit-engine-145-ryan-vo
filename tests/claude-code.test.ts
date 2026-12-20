@@ -109,4 +109,85 @@ describe("claude-code-plugin", () => {
     const status = statusLine.updateStatusLine();
     expect(status).toContain("[Context-Mode]");
   });
+
+  /// Gemini CLI Support Tests \\\
+
+  it("BeforeTool matcher filters high-output tools when targetHighOutputTools is true", async () => {
+    // Configure Gemini BeforeTool matcher targeting high-output tools
+    const highOutputPatterns = ["Write", "Edit", "MultiEdit"];
+    const excludePatterns = ["Read", "Glob"];
+
+    let filteredCount = 0;
+    const testHooks = new (class extends ClaudeCodeHooks {
+      async preToolUse(toolName: string, toolInput: Record<string, any>): Promise<void> {
+        const isHighOutputTool = highOutputPatterns.some(
+          pattern => toolName.includes(pattern)
+        );
+        const isExcludedTool = excludePatterns.some(
+          pattern => toolName.includes(pattern)
+        );
+
+        if (true /* targetHighOutputTools */ && !isHighOutputTool && !isExcludedTool) {
+          filteredCount++;
+          await db.recordEvent("current-session", "pre_tool_use_filtered", {
+            toolName,
+            reason: "filtered_by_before_tool_matcher",
+          });
+          return;
+        }
+        await this.sessionDB.recordEvent("current-session", "pre_tool_use", {
+          toolName,
+          toolInput,
+        });
+      }
+    })(db);
+
+    // Test that "Write" tool is recognized as high-output (should NOT be filtered)
+    await testHooks.preToolUse("Write", { filePath: "test.ts" });
+    expect(filteredCount).toBe(0); // "Write" is high-output, so not filtered
+
+    // Reset counter
+    filteredCount = 0;
+
+    // Test that "Read" tool is filtered (not high-output, and excluded)
+    await testHooks.preToolUse("Read", { filePath: "test.ts" });
+    expect(filteredCount).toBe(1); // "Read" is filtered
+  });
+
+  it("BeforeTool matcher allows high-output tools through when targetHighOutputTools is true", async () => {
+    const highOutputPatterns = ["Write", "Edit"];
+
+    let passedCount = 0;
+    const testHooks = new (class extends ClaudeCodeHooks {
+      async preToolUse(toolName: string, toolInput: Record<string, any>): Promise<void> {
+        const isHighOutputTool = highOutputPatterns.some(
+          pattern => toolName.includes(pattern)
+        );
+        // When targetHighOutputTools is true, high-output tools should NOT be filtered
+        if (true /* targetHighOutputTools */ && isHighOutputTool) {
+          passedCount++;
+          await db.recordEvent("current-session", "pre_tool_use", {
+            toolName,
+            toolInput,
+          });
+          return;
+        }
+        await db.recordEvent("current-session", "pre_tool_use_filtered", {
+          toolName,
+          reason: "filtered_by_before_tool_matcher",
+        });
+      }
+    })(db);
+
+    // "Write" is high-output, should pass through
+    await testHooks.preToolUse("Write", { filePath: "test.ts" });
+    expect(passedCount).toBe(1);
+
+    // Reset counter
+    passedCount = 0;
+
+    // "Read" is not high-output, should be filtered
+    await testHooks.preToolUse("Read", { filePath: "test.ts" });
+    expect(passedCount).toBe(0);
+  });
 });

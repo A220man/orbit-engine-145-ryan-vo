@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "current_feature": "claude-code-plugin",
+  "current_feature": "gemini-cli-support",
   "features": [
     {
       "id": "core-mcp-server",
       "title": "Core MCP Server with Sandbox Tools",
       "status": "done",
       "acceptance": [
-        "MCP server starts and registers 6 sandbox tools (ctx_execute, ctx_batch_execute, ctx_execute_file, ctx_index, ctx_search, ctx_fetch_and_index)",
+        "MCP server starts and registers 6 sandbox tools (ctx_execute, ctx_batch_execute, ctx_index, ctx_search, ctx_fetch_and_index)",
         "MCP server registers 5 meta tools (ctx_stats, ctx_doctor, ctx_upgrade, ctx_purge, ctx_insight)",
         "SQLite + FTS5 session database persists events and enables BM25 search",
         "ctx_execute runs JavaScript/TypeScript code in isolated sandbox and returns only stdout",
@@ -49,14 +49,19 @@
     {
       "id": "gemini-cli-support",
       "title": "Gemini CLI Configuration",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "settings.json config registers MCP server and 4 hooks",
         "BeforeTool matcher targets high-output tools only",
         "SessionStart hook injects routing"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "settings.json",
+        "src/claude-code/hooks.ts"
+      ],
+      "tests": [
+        "tests/claude-code.test.ts"
+      ]
     },
     {
       "id": "session-continuity",

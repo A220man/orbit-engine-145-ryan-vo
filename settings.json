@@ -1,0 +1,35 @@
+{
+  "mcpServers": [
+    {
+      "command": "npx",
+      "args": ["context-mode"],
+      "cwd": "${workspaceFolder}"
+    }
+  ],
+  "hooks": {
+    "PreToolUse": { "command": "preToolUse" },
+    "PostToolUse": { "command": "postToolUse" },
+    "UserPromptSubmit": { "command": "userPromptSubmit" },
+    "PreCompact": { "command": "preCompact" },
+    "SessionStart": { "command": "sessionStart" },
+    "Stop": { "command": "stop" }
+  },
+  "gemini": {
+    "beforeToolMatcher": {
+      "targetHighOutputTools": true,
+      "highOutputToolPatterns": [
+        "Write",
+        "Edit",
+        "MultiEdit",
+        "NotebookEdit",
+        " Bash"
+      ],
+      "excludePatterns": [
+        "Read",
+        "Glob",
+        "Grep",
+        "ls"
+      ]
+    }
+  }
+}

@@ -1,15 +1,47 @@
 import { SessionDB } from "../session/db.js";
 import { executeInSandbox } from "../sandbox/executor.js";
 
+export interface BeforeToolMatcher {
+  targetHighOutputTools: boolean;
+  highOutputToolPatterns: string[];
+  excludePatterns: string[];
+}
+
+export interface GeminiConfig {
+  beforeToolMatcher: BeforeToolMatcher;
+}
+
 export class ClaudeCodeHooks {
   private sessionDB: SessionDB;
+  private geminiConfig: GeminiConfig;
 
-  constructor(sessionDB: SessionDB) {
+  constructor(sessionDB: SessionDB, geminiConfig: GeminiConfig) {
     this.sessionDB = sessionDB;
+    this.geminiConfig = geminiConfig;
   }
 
-  // PreToolUse: Inject routing instructions before tool execution
+  // BeforeToolUse: Inject routing instructions before tool execution
+  // With Gemini BeforeTool matcher targeting high-output tools only
   async preToolUse(toolName: string, toolInput: Record<string, any>): Promise<void> {
+    // Apply BeforeTool matcher: filter based on high-output tool patterns
+    const isHighOutputTool = this.geminiConfig.beforeToolMatcher.highOutputToolPatterns.some(
+      pattern => toolName.includes(pattern)
+    );
+
+    const isExcludedTool = this.geminiConfig.beforeToolMatcher.excludePatterns.some(
+      pattern => toolName.includes(pattern)
+    );
+
+    // If targeting high-output tools only, skip non-high-output tools
+    if (this.geminiConfig.beforeToolMatcher.targetHighOutputTools && !isHighOutputTool && !isExcludedTool) {
+      console.log(`[Hook] PreToolUse: ${toolName} (filtered out by BeforeTool matcher)`);
+      await this.sessionDB.recordEvent("current-session", "pre_tool_use_filtered", {
+        toolName,
+        reason: "filtered_by_before_tool_matcher",
+      });
+      return;
+    }
+
     console.log(`[Hook] PreToolUse: ${toolName}`);
     await this.sessionDB.recordEvent("current-session", "pre_tool_use", {
       toolName,
@@ -49,7 +81,7 @@ export class ClaudeCodeHooks {
     const createStmt = this.sessionDB.db.prepare(
       `INSERT OR IGNORE INTO sessions (id, adapter, worktree_hash, started_at, metadata_json) VALUES (?, ?, ?, ?, ?)`
     );
-    createStmt.run(sessionId, adapter, null, Date.now(), JSON.stringify({}))
+    createStmt.run(sessionId, adapter, null, Date.now(), JSON.stringify({}));
 
     await this.sessionDB.recordEvent(sessionId, "session_start", {
       adapter,
