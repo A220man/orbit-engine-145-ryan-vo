@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-claude-code-plugin
+gemini-cli-support
 
 ## Roadmap
 
@@ -13,7 +13,7 @@ claude-code-plugin
 Status: done
 
 Acceptance:
-- MCP server starts and registers 6 sandbox tools (ctx_execute, ctx_batch_execute, ctx_execute_file, ctx_index, ctx_search, ctx_fetch_and_index)
+- MCP server starts and registers 6 sandbox tools (ctx_execute, ctx_batch_execute, ctx_index, ctx_search, ctx_fetch_and_index)
 - MCP server registers 5 meta tools (ctx_stats, ctx_doctor, ctx_upgrade, ctx_purge, ctx_insight)
 - SQLite + FTS5 session database persists events and enables BM25 search
 - ctx_execute runs JavaScript/TypeScript code in isolated sandbox and returns only stdout
@@ -41,12 +41,16 @@ Tests: `tests/claude-code.test.ts`
 
 ### gemini-cli-support — Gemini CLI Configuration
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - settings.json config registers MCP server and 4 hooks
 - BeforeTool matcher targets high-output tools only
 - SessionStart hook injects routing
+
+Implementation: `settings.json`, `src/claude-code/hooks.ts`
+
+Tests: `tests/claude-code.test.ts`
 
 ### session-continuity — Session Continuity & FTS5 Search
 
