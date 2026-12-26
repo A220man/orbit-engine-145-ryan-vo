@@ -32,6 +32,16 @@ export class ClaudeCodeHooks {
       pattern => toolName.includes(pattern)
     );
 
+    // Ensure session exists before recording events
+    const createStmt = this.sessionDB.db.prepare(
+      `INSERT OR IGNORE INTO sessions (id, adapter, worktree_hash, started_at, metadata_json) VALUES (?, ?, ?, ?, ?)`
+    );
+    try {
+      createStmt.run("current-session", null, null, Date.now(), JSON.stringify({}));
+    } catch (e: any) {
+      console.log("DEBUG: Session creation error:", e.message);
+    }
+
     // If targeting high-output tools only, skip non-high-output tools
     if (this.geminiConfig.beforeToolMatcher.targetHighOutputTools && !isHighOutputTool && !isExcludedTool) {
       console.log(`[Hook] PreToolUse: ${toolName} (filtered out by BeforeTool matcher)`);
