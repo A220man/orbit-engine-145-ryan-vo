@@ -15,9 +15,22 @@ export class ClaudeCodeHooks {
   private sessionDB: SessionDB;
   private geminiConfig: GeminiConfig;
 
-  constructor(sessionDB: SessionDB, geminiConfig: GeminiConfig) {
+  constructor(sessionDB: SessionDB, geminiConfig?: GeminiConfig) {
     this.sessionDB = sessionDB;
-    this.geminiConfig = geminiConfig;
+    // Default gemini config if not provided
+    this.geminiConfig = geminiConfig ?? {
+      beforeToolMatcher: {
+        targetHighOutputTools: false,
+        highOutputToolPatterns: [],
+        excludePatterns: []
+      }
+    };
+    // Ensure session exists before recording events
+    try {
+      this.sessionDB.createSession('current-session', 'gemini');
+    } catch (e: any) {
+      console.log('DEBUG: Session creation error:', e.message);
+    }
   }
 
   // BeforeToolUse: Inject routing instructions before tool execution
@@ -33,11 +46,8 @@ export class ClaudeCodeHooks {
     );
 
     // Ensure session exists before recording events
-    const createStmt = this.sessionDB.db.prepare(
-      `INSERT OR IGNORE INTO sessions (id, adapter, worktree_hash, started_at, metadata_json) VALUES (?, ?, ?, ?, ?)`
-    );
     try {
-      createStmt.run("current-session", null, null, Date.now(), JSON.stringify({}));
+      this.sessionDB.createSession("current-session", "gemini");
     } catch (e: any) {
       console.log("DEBUG: Session creation error:", e.message);
     }
