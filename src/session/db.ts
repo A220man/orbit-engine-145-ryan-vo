@@ -108,7 +108,7 @@ export class SessionDB {
 
   createSession(id: string, adapter: string, worktreeHash: string | null = null, metadata?: Record<string, unknown>): void {
     const stmt = this.db.prepare(`
-      INSERT INTO sessions (id, adapter, worktree_hash, started_at, metadata_json)
+      INSERT OR IGNORE INTO sessions (id, adapter, worktree_hash, started_at, metadata_json)
       VALUES (?, ?, ?, ?, ?)
     `);
     stmt.run(id, adapter, worktreeHash, Date.now(), metadata ? JSON.stringify(metadata) : null);
